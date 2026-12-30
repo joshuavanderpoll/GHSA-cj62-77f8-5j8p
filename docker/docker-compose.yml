@@ -23,6 +23,24 @@ services:
       - patched-storage:/var/www/html/storage
     restart: unless-stopped
 
+  # Same vulnerable app, but configured to keep its session in the cookie. This is
+  # the one extra condition under which the disclosed APP_KEY becomes command
+  # execution (the Laravel object-injection route, CVE-2024-55556 lineage). Run:
+  #   python3 GHSA-cj62-77f8-5j8p.py http://localhost:8890 --command "id"
+  cookie:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        LIVEWIRE_VERSION: "4.4.13"
+        SESSION_DRIVER: "cookie"
+    ports:
+      - "127.0.0.1:8890:8000"
+    volumes:
+      - cookie-storage:/var/www/html/storage
+    restart: unless-stopped
+
 volumes:
   app-storage:
   patched-storage:
+  cookie-storage:

@@ -24,11 +24,15 @@ RUN composer config policy.advisories.block false && \
 
 # Pin the lab environment in .env so it is the single source of truth: a fixed
 # APP_KEY (what the exploit discloses), production mode and debug off, matching a
-# real deployment. The disclosure works even with debug disabled.
+# real deployment. The disclosure works even with debug disabled. SESSION_DRIVER
+# defaults to database (the Laravel default); the `cookie` lab service overrides
+# it to show the APP_KEY-to-RCE escalation, which only applies to cookie sessions.
+ARG SESSION_DRIVER=database
 RUN sed -i \
         -e 's#^APP_ENV=.*#APP_ENV=production#' \
         -e 's#^APP_DEBUG=.*#APP_DEBUG=false#' \
         -e 's#^APP_KEY=.*#APP_KEY=base64:MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTI=#' \
+        -e "s#^SESSION_DRIVER=.*#SESSION_DRIVER=${SESSION_DRIVER}#" \
         .env
 
 # A single stock WithPagination component and its views. No custom synthesizer,
