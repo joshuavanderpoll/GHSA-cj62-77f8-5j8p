@@ -1,30 +1,14 @@
 #!/usr/bin/env python3
-# GHSA-cj62-77f8-5j8p: Livewire snapshot type confusion -> APP_KEY disclosure
-#
-# Livewire keeps a signed copy of a component's state in the page. On any page
-# with a WithPagination component, an unauthenticated visitor can make the server
-# sign a type of their choosing and then act on it. The server instantiates an
-# attacker-named class, and with a stock Illuminate\Support\LazyCollection whose
-# public `source` is pointed at phpinfo, the JSON encoder invokes it: phpinfo()
-# runs and writes $_SERVER (including APP_KEY) into the response. No custom class,
-# no account. Affected Livewire >= 4.3.2, < 4.4.14; fixed in 4.4.14.
-#
-# HTTP only. Point it at one target URL. Without --command it changes nothing on
-# the server (it only runs phpinfo and reads the answer). Use only on systems you
-# are allowed to test.
-#
-# --command escalates the disclosed APP_KEY to unauthenticated command execution,
-# but ONLY against a target that stores its session in the cookie (SESSION_DRIVER
-# =cookie, or EncryptCookies::$serialize=true). This is the known Laravel APP_KEY
-# object-injection route (CVE-2024-55556 / CVE-2018-15133 lineage), not a Livewire
-# gadget: the Livewire flaw only supplies the key. Default Laravel (database/file
-# sessions) discloses the key but is not reachable this way. --command needs the
-# `openssl` binary on your PATH; the disclosure itself is standard-library only.
-#
-# Technique per the advisory (https://github.com/livewire/livewire/security/
-# advisories/GHSA-cj62-77f8-5j8p, reported by kryzi and vicevirus).
-#
+# GHSA-cj62-77f8-5j8p | Laravel Livewire Snapshot Type Confusion -> APP_KEY disclosure + RCE
+# What: unauthenticated APP_KEY disclosure over HTTP, with optional escalation to command execution
+# Affected: Livewire >= 4.3.2, < 4.4.14 (fixed in 4.4.14), on Laravel 10 through 13
+# Impact: any public WithPagination component leaks APP_KEY via phpinfo; on cookie-session apps
+#         the key is forged into a signed session cookie for unauthenticated RCE
+# Scope: HTTP only, one target; --command needs SESSION_DRIVER=cookie and the openssl binary
+# OS: any (Linux, macOS, WSL); standard library only, openssl only for --command
+# Credit: vulnerability reported by kryzi and vicevirus (livewire advisory)
 # Author: Joshua van der Poll (https://github.com/joshuavanderpoll), HackIndex
+# Repo: https://github.com/joshuavanderpoll/GHSA-cj62-77f8-5j8p
 import argparse
 import base64
 import hashlib
