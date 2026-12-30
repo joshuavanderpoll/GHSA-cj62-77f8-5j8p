@@ -1,0 +1,3 @@
+# Docker build artifacts / volumes are recreated by `docker compose up --build`
+.DS_Store
+*.log

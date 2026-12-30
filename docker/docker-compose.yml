@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        LIVEWIRE_VERSION: "4.4.13"
+    ports:
+      - "127.0.0.1:8888:8000"
+    volumes:
+      - app-storage:/var/www/html/storage
+    environment:
+      APP_KEY: "base64:dGhpc2lzYXRlc3RrZXlmb3JsYWIxMjM0NTY3ODk="
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+    restart: unless-stopped
+
+  patched:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        LIVEWIRE_VERSION: "4.4.14"
+    ports:
+      - "127.0.0.1:8889:8000"
+    volumes:
+      - patched-storage:/var/www/html/storage
+    environment:
+      APP_KEY: "base64:dGhpc2lzYXRlc3RrZXlmb3JsYWIxMjM0NTY3ODk="
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+    restart: unless-stopped
+
+volumes:
+  app-storage:
+  patched-storage:
