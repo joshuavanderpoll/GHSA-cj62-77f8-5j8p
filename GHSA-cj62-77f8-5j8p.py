@@ -392,10 +392,51 @@ def run_command(base, app_key, command, cookie_name, timeout, insecure):
 
 def paint():
     # ANSI colorizer, off when not a terminal, piped, NO_COLOR set, or --json.
-    codes = {"grey": "90", "cyan": "36", "green": "32", "yellow": "33", "bold": "1"}
+    codes = {
+        "grey": "90",
+        "cyan": "36",
+        "green": "32",
+        "yellow": "33",
+        "pink": "95",
+        "bold": "1",
+        "dim": "2",
+    }
     if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
-        return lambda text, _: text
-    return lambda text, color: "\033[%sm%s\033[0m" % (codes[color], text)
+        return lambda text, *names: text
+    return lambda text, *names: "\033[%sm%s\033[0m" % (
+        ";".join(codes[n] for n in names),
+        text,
+    )
+
+
+BANNER = r"""   ___ _  _ ___   _          _  __ ___   ____ ____ __ ___     ___  _ ___
+  / __| || / __| /_\ ___ __ (_)/ /|_  )_|__  |__  / _( _ )___| __|(_| _ )_ __
+ | (_ | __ \__ \/ _ \___/ _|| / _ \/ /___|/ /  / /  _/ _ \___|__ \| / _ \ '_ \
+  \___|_||_|___/_/ \_\  \__|/ \___/___|  /_/  /_/|_| \___/   |___// \___/ .__/
+                          |__/                                  |__/    |_|   """
+
+REPO = "https://github.com/joshuavanderpoll/GHSA-cj62-77f8-5j8p"
+
+
+def banner(color):
+    print(color(BANNER, "pink", "bold"))
+    print()
+    print(
+        color(
+            "Laravel Livewire <= 4.4.13 | Snapshot type confusion -> APP_KEY / RCE | GHSA-cj62-77f8-5j8p",
+            "dim",
+        )
+    )
+    print(color(REPO, "dim", "bold"))
+    print()
+
+
+def footer(color):
+    print()
+    print(
+        color("\u2b50 If this tool helped you, consider starring the repo: ", "yellow")
+        + color(REPO, "yellow", "bold")
+    )
 
 
 def main():
@@ -434,6 +475,10 @@ def main():
         "--insecure", action="store_true", help="accept any TLS certificate"
     )
     args = parser.parse_args()
+
+    color = paint()
+    if not args.json:
+        banner(color)
 
     base = (args.url if "://" in args.url else "http://" + args.url).rstrip("/")
     path = args.path and "/" + args.path.lstrip("/")
@@ -480,7 +525,6 @@ def main():
         print(json.dumps(result, indent=2))
         return 0 if info is not None else 1
 
-    color = paint()
     if info is None:
         print(
             f"[-] {base}: not vulnerable, or no WithPagination component found (try --path)"
@@ -529,6 +573,7 @@ def main():
                 + value
             )
 
+    footer(color)
     return 0
 
 
