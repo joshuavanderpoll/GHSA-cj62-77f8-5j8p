@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-# GHSA-cj62-77f8-5j8p | Laravel Livewire Snapshot Type Confusion -> APP_KEY disclosure + RCE
+# Exploit Title: Laravel Livewire 4.3.2-4.4.13 - Snapshot Type Confusion APP_KEY Disclosure / RCE
+# Date: 2026-12-30
+# Exploit Author: Joshua van der Poll (HackIndex)
+# Vendor Homepage: https://livewire.laravel.com
+# Software Link: https://github.com/livewire/livewire
+# Version: Livewire >= 4.3.2, < 4.4.14 (fixed in 4.4.14), on Laravel 10 through 13
+# Tested on: Linux (Docker, PHP 8.3)
+# CVE: GHSA-cj62-77f8-5j8p
+#
 # What: unauthenticated APP_KEY disclosure over HTTP, with optional escalation to command execution
-# Affected: Livewire >= 4.3.2, < 4.4.14 (fixed in 4.4.14), on Laravel 10 through 13
 # Impact: any public WithPagination component leaks APP_KEY via phpinfo; on cookie-session apps
 #         the key is forged into a signed session cookie for unauthenticated RCE
-# Scope: HTTP only, one target; --command needs SESSION_DRIVER=cookie and the openssl binary
-# OS: any (Linux, macOS, WSL); standard library only, openssl only for --command
+# Scope: HTTP only, one target; RCE modes need SESSION_DRIVER=cookie and the openssl binary
 # Credit: vulnerability reported by kryzi and vicevirus (livewire advisory)
-# Author: Joshua van der Poll (https://github.com/joshuavanderpoll), HackIndex
 # Repo: https://github.com/joshuavanderpoll/GHSA-cj62-77f8-5j8p
 import argparse
 import base64
