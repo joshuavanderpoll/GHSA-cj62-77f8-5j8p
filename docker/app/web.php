@@ -1,10 +1,9 @@
 <?php
 
+use App\Livewire\Listing;
 use Illuminate\Support\Facades\Route;
 
-// The only route. The vulnerable Vault component renders here, server-side, and
-// its signed snapshot is all the external exploit needs. There is no helper
-// endpoint: command output leaves the server out-of-band, as in a real attack.
-Route::get('/', function () {
-    return view('vault-page');
-});
+// One public page. Its Livewire component uses WithPagination, which is the only
+// precondition the vulnerability needs. Nothing here is attacker-specific: it is
+// an ordinary paginated list, the shape found on countless Laravel sites.
+Route::get('/', Listing::class);
