@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this proof-of-concept in research, please cite it."
+type: software
+title: "Laravel Livewire RCE (GHSA-cj62-77f8-5j8p) PoC"
+abstract: "Docker lab and PoC for GHSA-cj62-77f8-5j8p, a critical type confusion flaw in Laravel Livewire 4.3.2 to 4.4.13"
+authors:
+  - family-names: "van der Poll"
+    given-names: "Joshua"
+    email: "joshua@jvdpoll.nl"
+repository-code: "https://github.com/joshuavanderpoll/GHSA-cj62-77f8-5j8p"
+url: "https://github.com/joshuavanderpoll/GHSA-cj62-77f8-5j8p"
+license: "GPL-3.0"
+keywords:
+  - security
+  - exploit
+  - proof-of-concept
+  - "GHSA-cj62-77f8-5j8p"
+identifiers:
+  - type: url
+    value: "https://github.com/advisories/GHSA-cj62-77f8-5j8p"
+    description: "GitHub Security Advisory"
+  - type: other
+    value: "GHSA-cj62-77f8-5j8p"
+    description: "GHSA ID"
